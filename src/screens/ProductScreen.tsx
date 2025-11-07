@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,22 +8,62 @@ import {
   Button,
   StyleSheet,
   Image,
-  Alert,
+  Alert, 
 } from 'react-native';
 
-import { useProductListViewModel } from '../viewmodel/useProductListViewModel';
+// 1. TUDO NO MESMO ARQUIVO: A URL da API
+const API_URL = 'https://fakestoreapi.com/products?limit=10';
+
+// 2. TUDO NO MESMO ARQUIVO: A Tipagem (Model)
+interface Product {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  image: string;
+}
 
 // 3. TUDO NO MESMO ARQUIVO: O Componente (View)
 export const ProductScreen = () => {
-  const {
-    products,
-    isLoading,
-    error,
-    loadProducts,
-    handleAddToCart,
-  } = useProductListViewModel();
+  // 4. TUDO NO MESMO ARQUIVO: O Gerenciamento de Estado
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  // 5. TUDO NO MESMO ARQUIVO: A Lógica de Busca de Dados (Fetch)
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) {
+          throw new Error('Falha ao buscar produtos. Tente novamente.');
+        }
+        const data = await response.json();
+        setProducts(data);
+      } catch (e: any) {
+        setError(e.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    fetchProducts();
+  }, []); // Dependência vazia, roda só no mount
+
+  // 6. TUDO NO MESMO ARQUIVO: A Lógica de "Negócio" (Ação)
+  const handleAddToCart = (product: Product) => {
+    // Lógica complexa poderia viver aqui...
+    console.log(`Produto adicionado: ${product.title}`);
+    Alert.alert(
+      'Carrinho',
+      `"${product.title}" foi adicionado ao carrinho!`
+    );
+  };
+
+  // 7. TUDO NO MESMO ARQUIVO: A Lógica de Renderização Condicional
   if (isLoading) {
     return (
       <View style={styles.center}>
